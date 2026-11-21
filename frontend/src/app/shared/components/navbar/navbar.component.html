@@ -1,0 +1,101 @@
+<!-- src/app/shared/components/navbar/navbar.component.html -->
+
+<mat-toolbar class="navbar">
+
+  <!-- ── LEFT : Logo + Navigation ────────────────────────── -->
+  <div class="navbar-left">
+
+    <!-- Logo -->
+    <a routerLink="/tasks" class="logo">
+      <div class="logo-icon">
+        <mat-icon>task_alt</mat-icon>
+      </div>
+      <span class="logo-text">Smart Task Manager</span>
+    </a>
+
+    <!-- Séparateur vertical -->
+    <div class="nav-divider"></div>
+
+    <!-- Liens de navigation -->
+    <nav class="nav-links">
+      <a
+        *ngFor="let link of navLinks"
+        [routerLink]="link.path"
+        class="nav-link"
+        [class.active]="isActive(link.path)">
+        <mat-icon>{{ link.icon }}</mat-icon>
+        <span>{{ link.label }}</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <!-- ── RIGHT : Actions utilisateur ────────────────────── -->
+  <div class="navbar-right">
+
+    <!-- Nom de l'utilisateur (masqué sur mobile) -->
+    <span class="user-name">
+      {{ currentUser?.fullName }}
+    </span>
+
+    <!-- Toggle thème clair / sombre -->
+    <button
+      mat-icon-button
+      class="theme-toggle"
+      [matTooltip]="currentTheme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'"
+      (click)="toggleTheme()">
+      <mat-icon>{{ currentTheme === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+
+    <!-- Avatar + Menu dropdown -->
+    <button
+      mat-icon-button
+      [matMenuTriggerFor]="userMenu"
+      class="avatar-btn"
+      matTooltip="Mon compte">
+      <div class="avatar">{{ getInitials() }}</div>
+    </button>
+
+    <!-- Dropdown menu -->
+    <mat-menu #userMenu="matMenu" xPosition="before">
+
+      <!-- Infos utilisateur -->
+      <div class="menu-user-info">
+        <div class="menu-avatar">{{ getInitials() }}</div>
+        <div class="menu-user-details">
+          <span class="menu-user-name">{{ currentUser?.fullName }}</span>
+          <span class="menu-user-email">{{ currentUser?.email }}</span>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Navigation (utile sur mobile) -->
+      <button mat-menu-item routerLink="/tasks">
+        <mat-icon>view_kanban</mat-icon>
+        <span>Tableau Kanban</span>
+      </button>
+
+      <button mat-menu-item routerLink="/list">
+        <mat-icon>list</mat-icon>
+        <span>Vue Liste</span>
+      </button>
+
+      <button mat-menu-item routerLink="/analytics">
+        <mat-icon>bar_chart</mat-icon>
+        <span>Analytics</span>
+      </button>
+
+      <mat-divider></mat-divider>
+
+      <!-- Déconnexion -->
+      <button mat-menu-item (click)="logout()" class="logout-btn">
+        <mat-icon>logout</mat-icon>
+        <span>Se déconnecter</span>
+      </button>
+
+    </mat-menu>
+
+  </div>
+
+</mat-toolbar>

@@ -1,0 +1,300 @@
+// src/styles.scss — Styles globaux Smart Task Manager
+
+// ── Angular Material Theme ────────────────────────────────────
+// Import Material prebuilt theme (light). Le dark mode est géré
+// via les variables CSS et les surcharges de composants ci-dessous.
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+// ── Reset & Base ──────────────────────────────────────────────
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', 'Roboto', sans-serif;
+  font-size: 14px;
+  background-color: var(--bg-body);
+  color: var(--text-primary);
+}
+
+// ── Variables CSS — Thème clair (défaut) ──────────────────────
+:root {
+  // Couleurs fonctionnelles
+  --color-primary:      #1D4ED8;
+  --color-primary-dark: #1E3A5F;
+  --color-teal:         #0F766E;
+  --color-purple:       #5B21B6;
+  --color-amber:        #B45309;
+  --color-danger:       #DC2626;
+  --color-success:      #15803D;
+
+  // Statuts
+  --color-todo:         #6B7280;
+  --color-inprogress:   #2563EB;
+  --color-done:         #15803D;
+
+  // Priorités
+  --color-low:          #15803D;
+  --color-medium:       #D97706;
+  --color-high:         #DC2626;
+  --color-urgent:       #7C3AED;
+
+  // Surfaces — thème clair
+  --bg-body:            #F8FAFC;
+  --bg-page:            #F8FAFC;
+  --bg-card:            #FFFFFF;
+  --bg-card-hover:      #F9FAFB;
+  --bg-input:           #FFFFFF;
+  --bg-column:          #F1F5F9;
+  --bg-header:          #FFFFFF;
+  --bg-menu:            #FFFFFF;
+  --bg-hover:           #F3F4F6;
+  --bg-active:          #EFF6FF;
+  --bg-drag:            #E0F2FE;
+  --bg-placeholder:     #EFF6FF;
+  --bg-gradient-start:  #EFF6FF;
+  --bg-gradient-end:    #F0FDFA;
+
+  // Textes — thème clair
+  --text-primary:       #1F2937;
+  --text-secondary:     #6B7280;
+  --text-muted:         #9CA3AF;
+  --text-title:         #1E3A5F;
+  --text-on-primary:    #FFFFFF;
+
+  // Bordures — thème clair
+  --border-color:       #E5E7EB;
+  --border-light:       #E2E8F0;
+  --border-hover:       #CBD5E1;
+
+  // Ombres
+  --shadow-color:       rgba(0, 0, 0, 0.08);
+  --shadow-sm:          0 1px 2px rgba(0, 0, 0, .05);
+  --shadow-md:          0 4px 6px -1px rgba(0, 0, 0, .1);
+  --shadow-lg:          0 10px 15px -3px rgba(0, 0, 0, .1);
+
+  // Rayons
+  --radius-sm:  4px;
+  --radius-md:  8px;
+  --radius-lg:  12px;
+}
+
+// ── Variables CSS — Thème sombre ──────────────────────────────
+[data-theme='dark'] {
+  // Surfaces
+  --bg-body:            #0F172A;
+  --bg-page:            #0F172A;
+  --bg-card:            #1E293B;
+  --bg-card-hover:      #334155;
+  --bg-input:           #1E293B;
+  --bg-column:          #1E293B;
+  --bg-header:          #1E293B;
+  --bg-menu:            #1E293B;
+  --bg-hover:           #334155;
+  --bg-active:          #1E3A8A;
+  --bg-drag:            #1E40AF;
+  --bg-placeholder:     #1E3A8A;
+  --bg-gradient-start:  #0F172A;
+  --bg-gradient-end:    #111827;
+
+  // Textes
+  --text-primary:       #F1F5F9;
+  --text-secondary:     #94A3B8;
+  --text-muted:         #64748B;
+  --text-title:         #E2E8F0;
+  --text-on-primary:    #FFFFFF;
+
+  // Bordures
+  --border-color:       #334155;
+  --border-light:       #475569;
+  --border-hover:       #64748B;
+
+  // Ombres plus douces
+  --shadow-color:       rgba(0, 0, 0, 0.35);
+  --shadow-sm:          0 1px 2px rgba(0, 0, 0, .2);
+  --shadow-md:          0 4px 6px -1px rgba(0, 0, 0, .3);
+  --shadow-lg:          0 10px 15px -3px rgba(0, 0, 0, .35);
+
+  // Surcharges Material en dark mode
+  --mat-app-background-color: #0F172A;
+  --mat-app-surface-color: #1E293B;
+  --mat-card-background-color: #1E293B;
+  --mat-card-subtitle-text-color: #94A3B8;
+  --mat-toolbar-background-color: #1E293B;
+  --mat-toolbar-container-background-color: #1E293B;
+  --mat-menu-item-hover-state-layer-color: #334155;
+  --mat-menu-item-focus-state-layer-color: #334155;
+  --mat-table-background-color: #1E293B;
+  --mat-paginator-container-background-color: #1E293B;
+  --mat-form-field-background-color: #1E293B;
+  --mat-select-panel-background-color: #1E293B;
+  --mat-dialog-container-color: #1E293B;
+  --mat-expansion-panel-background-color: #1E293B;
+  --mat-autocomplete-background-color: #1E293B;
+  --mat-datepicker-calendar-container-background-color: #1E293B;
+  --mat-bottom-sheet-container-color: #1E293B;
+
+  .mat-mdc-card,
+  .mat-mdc-table,
+  .mat-mdc-paginator,
+  .mat-mdc-menu-panel,
+  .mat-mdc-dialog-surface,
+  .mat-mdc-select-panel,
+  .mat-mdc-autocomplete-panel {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .mat-mdc-card-subtitle,
+  .mat-mdc-cell,
+  .mat-mdc-header-cell,
+  .mat-mdc-paginator,
+  .mat-mdc-menu-item {
+    color: var(--text-primary) !important;
+  }
+
+  .mat-mdc-header-cell {
+    background-color: var(--bg-column) !important;
+  }
+
+  .mat-mdc-form-field {
+    --mdc-filled-text-field-container-color: var(--bg-input);
+  }
+
+  .mdc-text-field--filled:not(.mdc-text-field--disabled) {
+    background-color: var(--bg-input) !important;
+  }
+
+  .mat-mdc-menu-panel {
+    --mat-menu-container-color: var(--bg-menu);
+  }
+
+  .mat-mdc-dialog-container {
+    --mdc-dialog-container-color: var(--bg-card);
+  }
+
+  .mat-mdc-select-arrow {
+    color: var(--text-secondary);
+  }
+
+  .mat-mdc-input-element {
+    color: var(--text-primary) !important;
+  }
+
+  .mat-mdc-form-field-label {
+    color: var(--text-secondary) !important;
+  }
+}
+
+// ── Utilitaires priorité ──────────────────────────────────────
+.badge-priority {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+
+  &.LOW    { background: #DCFCE7; color: #166534; }
+  &.MEDIUM { background: #FEF3C7; color: #92400E; }
+  &.HIGH   { background: #FEE2E2; color: #991B1B; }
+  &.URGENT { background: #EDE9FE; color: #4C1D95; }
+}
+
+// ── Utilitaires statut ────────────────────────────────────────
+.badge-status {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+
+  &.TODO        { background: #F3F4F6; color: #374151; }
+  &.IN_PROGRESS { background: #DBEAFE; color: #1D4ED8; }
+  &.DONE        { background: #DCFCE7; color: #166534; }
+}
+
+// ── Badge "En retard" ─────────────────────────────────────────
+.badge-overdue {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #FEE2E2;
+  color: #991B1B;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+// ── Score IA ──────────────────────────────────────────────────
+.ai-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+
+  &.score-high   { background: #FEE2E2; color: #991B1B; }   // 8-10
+  &.score-medium { background: #FEF3C7; color: #92400E; }   // 5-7
+  &.score-low    { background: #DCFCE7; color: #166534; }   // 1-4
+}
+
+// ── Scrollbar personnalisée ───────────────────────────────────
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-column); }
+::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+// ── Cards Material override ───────────────────────────────────
+.mat-mdc-card {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-sm) !important;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+}
+
+// ── Snackbar success ──────────────────────────────────────────
+.snackbar-success .mdc-snackbar__surface {
+  background: #15803D !important;
+}
+
+.snackbar-success .mdc-snackbar__label,
+.snackbar-success .mdc-snackbar__action {
+  color: #FFFFFF !important;
+}
+
+// ── Snackbar error ────────────────────────────────────────────
+.snackbar-error .mdc-snackbar__surface {
+  background: #DC2626 !important;
+}
+
+.snackbar-error .mdc-snackbar__label,
+.snackbar-error .mdc-snackbar__action {
+  color: #FFFFFF !important;
+}
+
+// ── Snackbar dark mode ────────────────────────────────────────
+[data-theme='dark'] {
+  .snackbar-success .mdc-snackbar__surface {
+    background: #22C55E !important;
+  }
+
+  .snackbar-error .mdc-snackbar__surface {
+    background: #EF4444 !important;
+  }
+}
+
+// ── Loading spinner centré ────────────────────────────────────
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 200px;
+  color: var(--text-secondary);
+}

@@ -1,0 +1,271 @@
+<!-- src/app/tasks/kanban/kanban.component.html -->
+
+<div class="kanban-page">
+
+  <!-- ── Page Header ──────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1 class="page-title">
+        <mat-icon>view_kanban</mat-icon>
+        Tableau Kanban
+      </h1>
+      <span class="task-count">{{ totalTasks }} tâche(s)</span>
+    </div>
+    <div class="page-header-right">
+      <!-- Bouton IA -->
+      <button mat-stroked-button color="primary" class="ai-btn" (click)="analyzeWithAi()">
+        <mat-icon>auto_awesome</mat-icon>
+        Analyser avec l'IA
+      </button>
+      <!-- Nouvelle tâche -->
+      <button mat-raised-button color="primary" (click)="openCreateModal()">
+        <mat-icon>add</mat-icon>
+        Nouvelle tâche
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Loading ──────────────────────────────────────────── -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>Chargement des tâches...</p>
+  </div>
+
+  <!-- ── Kanban Board ─────────────────────────────────────── -->
+  <div class="kanban-board" *ngIf="!isLoading">
+
+    <!-- Colonne À faire -->
+    <div class="kanban-column">
+      <div class="column-header">
+        <div class="column-title">
+          <span class="column-dot" style="background: #6B7280"></span>
+          <span>À faire</span>
+        </div>
+        <span class="column-count">{{ todoTasks.length }}</span>
+      </div>
+
+      <div
+        class="task-list"
+        cdkDropList
+        id="todo"
+        [cdkDropListData]="todoTasks"
+        [cdkDropListConnectedTo]="['inProgress', 'done']"
+        (cdkDropListDropped)="onDrop($event, taskStatus.TODO)">
+
+        <div
+          class="task-card"
+          *ngFor="let task of todoTasks"
+          cdkDrag
+          [cdkDragData]="task"
+          (click)="openEditModal(task)">
+
+          <!-- Drag handle -->
+          <div class="drag-handle" cdkDragHandle>
+            <mat-icon>drag_indicator</mat-icon>
+          </div>
+
+          <!-- Contenu de la carte -->
+          <div class="card-content">
+            <div class="card-top">
+              <span class="task-title">{{ task.title }}</span>
+              <!-- Bouton supprimer -->
+              <button
+                mat-icon-button
+                class="delete-btn"
+                (click)="deleteTask(task, $event)"
+                matTooltip="Supprimer">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+
+            <!-- Description courte -->
+            <p class="task-desc" *ngIf="task.description">
+              {{ task.description | slice:0:80 }}{{ task.description.length > 80 ? '...' : '' }}
+            </p>
+
+            <!-- Badges priorité + tags -->
+            <div class="card-badges">
+              <span [class]="getPriorityClass(task.priority)">
+                {{ getPriorityLabel(task.priority) }}
+              </span>
+              <span class="tag-badge" *ngFor="let tag of task.tags | slice:0:2">
+                {{ tag }}
+              </span>
+            </div>
+
+            <!-- Footer : date + score IA -->
+            <div class="card-footer">
+              <span class="due-date" *ngIf="task.dueDate"
+                    [class.overdue]="task.overdue">
+                <mat-icon>schedule</mat-icon>
+                {{ formatDueDate(task.dueDate) }}
+              </span>
+              <span *ngIf="task.overdue" class="badge-overdue">
+                <mat-icon>warning</mat-icon>En retard
+              </span>
+              <span *ngIf="task.aiPriorityScore" [class]="getAiScoreClass(task.aiPriorityScore)"
+                    matTooltip="{{ task.aiSuggestion }}">
+                {{ task.aiPriorityScore }}
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Placeholder drag -->
+        <div class="drop-placeholder" *ngIf="todoTasks.length === 0">
+          <mat-icon>add_circle_outline</mat-icon>
+          <span>Glissez une tâche ici</span>
+        </div>
+
+      </div>
+
+      <!-- Ajouter une tâche rapide -->
+      <button class="add-task-btn" (click)="openCreateModal()">
+        <mat-icon>add</mat-icon>
+        Ajouter une tâche
+      </button>
+    </div>
+
+    <!-- Colonne En cours -->
+    <div class="kanban-column">
+      <div class="column-header">
+        <div class="column-title">
+          <span class="column-dot" style="background: #2563EB"></span>
+          <span>En cours</span>
+        </div>
+        <span class="column-count">{{ inProgressTasks.length }}</span>
+      </div>
+
+      <div
+        class="task-list"
+        cdkDropList
+        id="inProgress"
+        [cdkDropListData]="inProgressTasks"
+        [cdkDropListConnectedTo]="['todo', 'done']"
+        (cdkDropListDropped)="onDrop($event, taskStatus.IN_PROGRESS)">
+
+        <div
+          class="task-card in-progress"
+          *ngFor="let task of inProgressTasks"
+          cdkDrag
+          [cdkDragData]="task"
+          (click)="openEditModal(task)">
+
+          <div class="drag-handle" cdkDragHandle>
+            <mat-icon>drag_indicator</mat-icon>
+          </div>
+
+          <div class="card-content">
+            <div class="card-top">
+              <span class="task-title">{{ task.title }}</span>
+              <button mat-icon-button class="delete-btn"
+                      (click)="deleteTask(task, $event)" matTooltip="Supprimer">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+
+            <p class="task-desc" *ngIf="task.description">
+              {{ task.description | slice:0:80 }}{{ task.description.length > 80 ? '...' : '' }}
+            </p>
+
+            <div class="card-badges">
+              <span [class]="getPriorityClass(task.priority)">
+                {{ getPriorityLabel(task.priority) }}
+              </span>
+              <span class="tag-badge" *ngFor="let tag of task.tags | slice:0:2">{{ tag }}</span>
+            </div>
+
+            <div class="card-footer">
+              <span class="due-date" *ngIf="task.dueDate" [class.overdue]="task.overdue">
+                <mat-icon>schedule</mat-icon>
+                {{ formatDueDate(task.dueDate) }}
+              </span>
+              <span *ngIf="task.overdue" class="badge-overdue">
+                <mat-icon>warning</mat-icon>En retard
+              </span>
+              <span *ngIf="task.aiPriorityScore" [class]="getAiScoreClass(task.aiPriorityScore)"
+                    matTooltip="{{ task.aiSuggestion }}">
+                {{ task.aiPriorityScore }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="drop-placeholder" *ngIf="inProgressTasks.length === 0">
+          <mat-icon>add_circle_outline</mat-icon>
+          <span>Glissez une tâche ici</span>
+        </div>
+      </div>
+
+      <button class="add-task-btn" (click)="openCreateModal()">
+        <mat-icon>add</mat-icon>
+        Ajouter une tâche
+      </button>
+    </div>
+
+    <!-- Colonne Terminé -->
+    <div class="kanban-column">
+      <div class="column-header">
+        <div class="column-title">
+          <span class="column-dot" style="background: #15803D"></span>
+          <span>Terminé</span>
+        </div>
+        <span class="column-count">{{ doneTasks.length }}</span>
+      </div>
+
+      <div
+        class="task-list"
+        cdkDropList
+        id="done"
+        [cdkDropListData]="doneTasks"
+        [cdkDropListConnectedTo]="['todo', 'inProgress']"
+        (cdkDropListDropped)="onDrop($event, taskStatus.DONE)">
+
+        <div
+          class="task-card done"
+          *ngFor="let task of doneTasks"
+          cdkDrag
+          [cdkDragData]="task"
+          (click)="openEditModal(task)">
+
+          <div class="drag-handle" cdkDragHandle>
+            <mat-icon>drag_indicator</mat-icon>
+          </div>
+
+          <div class="card-content">
+            <div class="card-top">
+              <span class="task-title done-title">{{ task.title }}</span>
+              <button mat-icon-button class="delete-btn"
+                      (click)="deleteTask(task, $event)" matTooltip="Supprimer">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+
+            <div class="card-badges">
+              <span [class]="getPriorityClass(task.priority)">
+                {{ getPriorityLabel(task.priority) }}
+              </span>
+              <span class="tag-badge" *ngFor="let tag of task.tags | slice:0:2">{{ tag }}</span>
+            </div>
+
+            <div class="card-footer">
+              <span class="done-check">
+                <mat-icon>check_circle</mat-icon>Terminé
+              </span>
+              <span *ngIf="task.aiPriorityScore" [class]="getAiScoreClass(task.aiPriorityScore)">
+                {{ task.aiPriorityScore }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="drop-placeholder" *ngIf="doneTasks.length === 0">
+          <mat-icon>check_circle_outline</mat-icon>
+          <span>Les tâches terminées apparaissent ici</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

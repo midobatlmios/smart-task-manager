@@ -1,0 +1,61 @@
+// src/app/tasks/task-modal/task-modal.component.scss
+
+.modal-container { min-width: 480px; }
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px 0;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-title);
+    margin: 0;
+
+    mat-icon { color: var(--color-primary); }
+  }
+}
+
+mat-dialog-content {
+  padding: 16px 24px !important;
+  max-height: 65vh;
+}
+
+.full-width { width: 100%; margin-bottom: 4px; }
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+// Couleurs priorité dans le select
+.priority-option {
+  font-weight: 500;
+  &.priority-LOW    { color: #166534; }
+  &.priority-MEDIUM { color: #92400E; }
+  &.priority-HIGH   { color: #991B1B; }
+  &.priority-URGENT { color: #4C1D95; }
+}
+
+mat-dialog-actions {
+  padding: 8px 24px 16px !important;
+  gap: 8px;
+
+  button[mat-raised-button] {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .modal-container { min-width: unset; width: 100%; }
+  .row-2 { grid-template-columns: 1fr; }
+}

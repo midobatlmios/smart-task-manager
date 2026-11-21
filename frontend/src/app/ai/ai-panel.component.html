@@ -1,0 +1,109 @@
+<!-- src/app/ai/ai-panel.component.html -->
+
+<div class="ai-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <mat-icon>auto_awesome</mat-icon>
+      Assistant IA
+    </h1>
+    <button
+      mat-flat-button
+      color="primary"
+      class="analyze-btn"
+      [disabled]="isLoading"
+      (click)="analyze()">
+      <mat-icon *ngIf="!isLoading">psychology</mat-icon>
+      <span *ngIf="!isLoading">Analyser mes tâches</span>
+      <span *ngIf="isLoading">Analyse en cours...</span>
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>L'IA analyse vos tâches en cours...</p>
+  </div>
+
+  <!-- Error state -->
+  <div *ngIf="!isLoading && hasAnalyzed && errorMessage" class="error-state">
+    <mat-icon>error_outline</mat-icon>
+    <h3>Analyse impossible</h3>
+    <p>{{ errorMessage }}</p>
+    <button mat-stroked-button color="primary" (click)="analyze()">
+      Réessayer
+    </button>
+  </div>
+
+  <!-- Empty / initial state -->
+  <div *ngIf="!isLoading && !hasAnalyzed && !result" class="empty-state">
+    <mat-icon>psychology_alt</mat-icon>
+    <h3>Priorisez vos tâches avec l'IA</h3>
+    <p>
+      Cliquez sur le bouton ci-dessus pour obtenir un plan journalier
+      et des recommandations basées sur vos tâches actives.
+    </p>
+  </div>
+
+  <!-- Results -->
+  <div *ngIf="!isLoading && hasAnalyzed && result && !errorMessage" class="results">
+
+    <!-- Daily plan -->
+    <mat-card class="plan-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="plan-icon">lightbulb</mat-icon>
+        <mat-card-title>Plan journalier</mat-card-title>
+        <mat-card-subtitle>
+          {{ result.analyzedCount }} tâche(s) analysée(s)
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="plan-text">{{ result.dailyPlan }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-divider class="section-divider"></mat-divider>
+
+    <!-- Suggestions -->
+    <h2 class="section-title">Suggestions par tâche</h2>
+
+    <div class="suggestions-grid">
+      <mat-card
+        *ngFor="let suggestion of getOrderedSuggestions()"
+        class="suggestion-card"
+        [class.score-high]="getScoreClass(suggestion.score) === 'score-high'"
+        [class.score-medium]="getScoreClass(suggestion.score) === 'score-medium'"
+        [class.score-low]="getScoreClass(suggestion.score) === 'score-low'">
+        <mat-card-header>
+          <div mat-card-avatar class="score-badge {{ getScoreClass(suggestion.score) }}">
+            {{ suggestion.score }}
+          </div>
+          <mat-card-title>Priorité #{{ suggestion.recommendedOrder }}</mat-card-title>
+          <mat-card-subtitle>Tâche #{{ suggestion.taskId }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="suggestion-text">{{ suggestion.suggestion }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- No suggestions -->
+    <div *ngIf="result.suggestions.length === 0" class="empty-state">
+      <mat-icon>check_circle_outline</mat-icon>
+      <p>Aucune suggestion spécifique. Vous êtes à jour !</p>
+    </div>
+
+    <div class="actions-footer">
+      <button mat-stroked-button color="primary" (click)="analyze()">
+        <mat-icon>refresh</mat-icon>
+        Relancer l'analyse
+      </button>
+      <button mat-stroked-button (click)="reset()">
+        <mat-icon>clear</mat-icon>
+        Effacer
+      </button>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,9 @@
+target/
+*.log
+*.md
+.git/
+.gitignore
+.idea/
+*.iml
+mvn_output.txt
+README.md

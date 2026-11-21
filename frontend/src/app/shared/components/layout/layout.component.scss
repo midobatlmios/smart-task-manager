@@ -1,0 +1,13 @@
+// src/app/shared/components/layout/layout.component.scss
+
+.main-content {
+  min-height: calc(100vh - 56px); // 56px = hauteur navbar
+  background: var(--bg-page);
+  color: var(--text-primary);
+  padding: 1.5rem;
+
+  // Responsive
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
+}

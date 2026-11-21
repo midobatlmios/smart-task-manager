@@ -1,0 +1,203 @@
+<!-- src/app/analytics/dashboard.component.html -->
+
+<div class="analytics-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <mat-icon>bar_chart</mat-icon>
+      Analytics Dashboard
+    </h1>
+    <button mat-stroked-button class="refresh-btn" (click)="loadAnalytics()">
+      <mat-icon>refresh</mat-icon>
+      Actualiser
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>Chargement des statistiques...</p>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!isLoading && summary" class="dashboard-content">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <mat-card class="kpi-card">
+        <mat-icon class="kpi-icon blue">assignment</mat-icon>
+        <div class="kpi-info">
+          <span class="kpi-label">Total tâches</span>
+          <span class="kpi-value">{{ summary.totalTasks }}</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <mat-icon class="kpi-icon orange">hourglass_empty</mat-icon>
+        <div class="kpi-info">
+          <span class="kpi-label">En cours</span>
+          <span class="kpi-value">{{ summary.inProgressCount }}</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <mat-icon class="kpi-icon green">check_circle</mat-icon>
+        <div class="kpi-info">
+          <span class="kpi-label">Terminées</span>
+          <span class="kpi-value">{{ summary.doneCount }}</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <mat-icon class="kpi-icon purple">trending_up</mat-icon>
+        <div class="kpi-info">
+          <span class="kpi-label">Taux de complétion</span>
+          <span class="kpi-value">{{ summary.completionRate }}%</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <mat-icon class="kpi-icon red">warning</mat-icon>
+        <div class="kpi-info">
+          <span class="kpi-label">En retard</span>
+          <span class="kpi-value">{{ summary.overdueCount }}</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <mat-icon class="kpi-icon teal">auto_awesome</mat-icon>
+        <div class="kpi-info">
+          <span class="kpi-label">Score IA moyen</span>
+          <span class="kpi-value">{{ summary.averageAiScore | number:'1.1-1' }}</span>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Charts row -->
+    <div class="charts-grid">
+      <!-- Status distribution -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Répartition par statut</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="status-bars">
+            <div class="status-row">
+              <span class="status-label">À faire</span>
+              <div class="status-bar-bg">
+                <div class="status-bar-fill gray" [style.width.%]="(summary.todoCount / summary.totalTasks) * 100"></div>
+              </div>
+              <span class="status-count">{{ summary.todoCount }}</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">En cours</span>
+              <div class="status-bar-bg">
+                <div class="status-bar-fill blue" [style.width.%]="(summary.inProgressCount / summary.totalTasks) * 100"></div>
+              </div>
+              <span class="status-count">{{ summary.inProgressCount }}</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Terminé</span>
+              <div class="status-bar-bg">
+                <div class="status-bar-fill green" [style.width.%]="(summary.doneCount / summary.totalTasks) * 100"></div>
+              </div>
+              <span class="status-count">{{ summary.doneCount }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Priority distribution -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Répartition par priorité</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="priority-bars">
+            <div class="priority-row">
+              <span class="priority-label">Urgent</span>
+              <span class="priority-count">{{ summary.urgentCount }}</span>
+            </div>
+            <div class="priority-row">
+              <span class="priority-label">Élevé</span>
+              <span class="priority-count">{{ summary.highCount }}</span>
+            </div>
+            <div class="priority-row">
+              <span class="priority-label">Moyen</span>
+              <span class="priority-count">{{ summary.mediumCount }}</span>
+            </div>
+            <div class="priority-row">
+              <span class="priority-label">Faible</span>
+              <span class="priority-count">{{ summary.lowCount }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Weekly trend -->
+    <mat-card class="trend-card">
+      <mat-card-header>
+        <mat-card-title>Tendance hebdomadaire</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="trend-grid">
+          <div *ngFor="let label of summary.weeklyLabels; let i = index" class="trend-column">
+            <div class="trend-bars">
+              <div class="trend-bar created" [style.height.px]="summary.weeklyCreated[i] * 20 + 10" [title]="'Créées: ' + summary.weeklyCreated[i]"></div>
+              <div class="trend-bar completed" [style.height.px]="summary.weeklyCompleted[i] * 20 + 10" [title]="'Terminées: ' + summary.weeklyCompleted[i]"></div>
+            </div>
+            <span class="trend-label">{{ label }}</span>
+          </div>
+        </div>
+        <div class="trend-legend">
+          <span><span class="legend-dot created"></span>Créées</span>
+          <span><span class="legend-dot completed"></span>Terminées</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Overdue tasks -->
+    <mat-card class="overdue-card">
+      <mat-card-header>
+        <mat-card-title>Tâches en retard</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <table mat-table [dataSource]="summary.overdueTasks" class="overdue-table" *ngIf="summary.overdueTasks.length > 0">
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef>Tâche</th>
+            <td mat-cell *matCellDef="let task">{{ task.title }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="priority">
+            <th mat-header-cell *matHeaderCellDef>Priorité</th>
+            <td mat-cell *matCellDef="let task">
+              <span [class]="getPriorityClass(task.priority)">{{ getPriorityLabel(task.priority) }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="dueDate">
+            <th mat-header-cell *matHeaderCellDef>Échéance</th>
+            <td mat-cell *matCellDef="let task">{{ task.dueDate }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="daysLate">
+            <th mat-header-cell *matHeaderCellDef>Retard</th>
+            <td mat-cell *matCellDef="let task">{{ task.daysLate }} jour(s)</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="overdueColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: overdueColumns;"></tr>
+        </table>
+
+        <div *ngIf="summary.overdueTasks.length === 0" class="empty-state">
+          <mat-icon>check_circle_outline</mat-icon>
+          <p>Aucune tâche en retard. Bravo !</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+
+</div>

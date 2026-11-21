@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -22,18 +21,18 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * AiService — Intégration de l'API Google Gemini (Alternative Gratuite)
+ * AiService — Intégration de l'API Kimi (Moonshot AI)
  *
  * Ce service est le cœur de la fonctionnalité IA du projet PFE.
  * Il orchestre le flux complet :
  *
- *   1. buildPrompt()         → Formate les tâches en texte structuré pour Gemini
- *   2. callGeminiApi()       → Envoie le prompt via HTTP POST à Google Gemini
- *   3. parseResponse()       → Parse le JSON imbriqué retourné par Gemini
+ *   1. buildPrompt()         → Formate les tâches en texte structuré pour Kimi
+ *   2. callKimiApi()         → Envoie le prompt via HTTP POST à Kimi
+ *   3. parseResponse()       → Parse le JSON retourné par Kimi
  *   4. applyAiAnalysis()     → Sauvegarde les scores en base MySQL
  *
- * Modèle utilisé : gemini-1.5-flash
- * Documentation API : https://ai.google.dev/gemini-api/docs
+ * Modèle utilisé : moonshot-v1-8k
+ * Documentation API : https://platform.moonshot.cn/docs
  */
 @Service
 @RequiredArgsConstructor
@@ -46,13 +45,13 @@ public class AiService {
     private final RestTemplate    restTemplate;
 
     // ── Configuration depuis application.properties ───────────
-    @Value("${app.gemini.api-key}")
+    @Value("${app.kimi.api-key}")
     private String apiKey;
 
-    @Value("${app.gemini.model}")
+    @Value("${app.kimi.model}")
     private String model;
 
-    @Value("${app.gemini.api-url}")
+    @Value("${app.kimi.api-url}")
     private String apiUrl;
 
     // ── Constantes ────────────────────────────────────────────
@@ -74,14 +73,11 @@ public class AiService {
                             "Créez des tâches en statut 'À faire' ou 'En cours' d'abord."
             );
         }
-
         log.info("Analyse IA démarrée — {} tâches — user: {}", activeTasks.size(), user.getEmail());
-
-        // 2. Construire le prompt pour Gemini
+        // 2. Construire le prompt pour Kimi
         String prompt = buildPrompt(activeTasks);
-
-        // 3. Appeler l'API Google Gemini
-        String rawResponse = callGeminiApi(prompt);
+        // 3. Appeler l'API Kimi
+        String rawResponse = callKimiApi(prompt);
 
         // 4. Parser la réponse JSON extraite de Gemini
         List<AiSuggestion.TaskSuggestion> suggestions = parseResponse(rawResponse, activeTasks);
@@ -167,15 +163,24 @@ public class AiService {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // ÉTAPE 2 — callGeminiApi() (Adapté pour Google API v1beta)
+    // ÉTAPE 2 — callKimiApi() (API OpenAI-compatible)
     // ═══════════════════════════════════════════════════════════
-    String callGeminiApi(String prompt) {
+    String callKimiApi(String prompt) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth(apiKey.trim());
 
-        Map<String, Object> textPart = Map.of("text", prompt);
-        Map<String, Object> partsContainer = Map.of("parts", List.of(textPart));
-        Map<String, Object> requestBody = Map.of("contents", List.of(partsContainer));
+        Map<String, String> systemMessage = Map.of(
+                "role", "system",
+                "content", "Tu es un assistant de productivité expert. Tu réponds toujours en français et uniquement avec le JSON demandé."
+        );
+        Map<String, String> userMessage = Map.of("role", "user", "content", prompt);
+
+        Map<String, Object> requestBody = Map.of(
+                "model", model.trim(),
+                "messages", List.of(systemMessage, userMessage),
+                "temperature", 0.2
+        );
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
@@ -184,42 +189,41 @@ public class AiService {
             cleanUrl = cleanUrl.substring(0, cleanUrl.length() - 1);
         }
 
-        // URL Cible : https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AQ...
-        String fullUrl = cleanUrl + "/models/" + model.trim() + ":generateContent?key=" + apiKey.trim();
+        // URL Cible : https://api.moonshot.cn/v1/chat/completions
+        String fullUrl = cleanUrl + "/chat/completions";
 
         try {
-            log.debug("Appel API Gemini (Modèle : {})", model);
+            log.debug("Appel API Kimi (Modèle : {})", model);
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.POST, entity, String.class);
-            return extractTextFromGeminiResponse(response.getBody());
+            return extractTextFromKimiResponse(response.getBody());
 
         } catch (HttpClientErrorException e) {
-            log.error("Erreur API Gemini [{}]: {}", e.getStatusCode(), e.getResponseBodyAsString());
-            // Lever l'exception pour voir le message réel si besoin
-            throw new AiServiceException("Erreur de l'API Google : " + e.getResponseBodyAsString());
+            String body = e.getResponseBodyAsString();
+            log.error("Erreur API Kimi [{}]: {}", e.getStatusCode(), body);
+            throw new AiServiceException(
+                    String.format("Erreur Kimi (%s): %s", e.getStatusCode(), body)
+            );
         } catch (Exception e) {
-            log.error("Erreur réseau : {}", e.getMessage());
-            throw new AiServiceException("Impossible de joindre l'IA.");
+            log.error("Erreur réseau : {}", e.getMessage(), e);
+            throw new AiServiceException("Impossible de joindre l'IA : " + e.getMessage());
         }
     }
 
     /**
-     * Extrait le texte utilisateur de la structure de réponse de Google Gemini :
-     * candidates[0].content.parts[0].text
+     * Extrait le texte de la réponse OpenAI-compatible de Kimi :
+     * choices[0].message.content
      */
-    private String extractTextFromGeminiResponse(String apiResponseBody) {
+    private String extractTextFromKimiResponse(String apiResponseBody) {
         try {
             JsonNode root = objectMapper.readTree(apiResponseBody);
-            JsonNode candidates = root.path("candidates");
+            JsonNode choices = root.path("choices");
 
-            if (candidates.isArray() && candidates.size() > 0) {
-                JsonNode parts = candidates.get(0).path("content").path("parts");
-                if (parts.isArray() && parts.size() > 0) {
-                    return parts.get(0).path("text").asText();
-                }
+            if (choices.isArray() && choices.size() > 0) {
+                return choices.get(0).path("message").path("content").asText();
             }
-            throw new AiServiceException("Le format JSON de la réponse de Google Gemini est invalide.");
+            throw new AiServiceException("Le format JSON de la réponse de Kimi est invalide.");
         } catch (JsonProcessingException e) {
-            throw new AiServiceException("Impossible de décoder le flux JSON de Gemini : " + e.getMessage());
+            throw new AiServiceException("Impossible de décoder le flux JSON de Kimi : " + e.getMessage());
         }
     }
 

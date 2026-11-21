@@ -1,0 +1,112 @@
+<!-- src/app/tasks/task-modal/task-modal.component.html -->
+
+<div class="modal-container">
+
+  <!-- Header -->
+  <div class="modal-header">
+    <h2 mat-dialog-title>
+      <mat-icon>{{ isEditMode ? 'edit' : 'add_task' }}</mat-icon>
+      {{ isEditMode ? 'Modifier la tâche' : 'Nouvelle tâche' }}
+    </h2>
+    <button mat-icon-button (click)="onCancel()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Form -->
+  <mat-dialog-content>
+    <form [formGroup]="taskForm" novalidate>
+
+      <!-- Titre -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Titre *</mat-label>
+        <input matInput formControlName="title" placeholder="Ex: Finir rapport PFE">
+        <mat-error *ngIf="taskForm.get('title')?.hasError('required')">
+          Le titre est obligatoire
+        </mat-error>
+        <mat-error *ngIf="taskForm.get('title')?.hasError('maxlength')">
+          Maximum 255 caractères
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Description -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="description" rows="3"
+                  placeholder="Décrivez la tâche..."></textarea>
+      </mat-form-field>
+
+      <!-- Priorité + Statut -->
+      <div class="row-2">
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Priorité</mat-label>
+          <mat-select formControlName="priority">
+            <mat-option *ngFor="let p of priorities" [value]="p">
+              <span class="priority-option priority-{{ p }}">
+                {{ priorityLabels[p] }}
+              </span>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Statut</mat-label>
+          <mat-select formControlName="status">
+            <mat-option *ngFor="let s of statuses" [value]="s">
+              {{ statusLabels[s] }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+      </div>
+
+      <!-- Date d'échéance -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Date d'échéance</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="dueDate">
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+
+      <!-- Tags chips -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Tags</mat-label>
+        <mat-chip-grid #chipGrid>
+          <mat-chip-row
+            *ngFor="let tag of tags"
+            (removed)="removeTag(tag)">
+            {{ tag }}
+            <button matChipRemove>
+              <mat-icon>cancel</mat-icon>
+            </button>
+          </mat-chip-row>
+          <input
+            placeholder="Ajouter un tag..."
+            [matChipInputFor]="chipGrid"
+            [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+            (matChipInputTokenEnd)="addTag($event)">
+        </mat-chip-grid>
+        <mat-hint>Appuyer sur Entrée pour ajouter. Max 10 tags.</mat-hint>
+      </mat-form-field>
+
+    </form>
+  </mat-dialog-content>
+
+  <!-- Actions -->
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()" [disabled]="isLoading">
+      Annuler
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="onSubmit()"
+      [disabled]="isLoading || taskForm.invalid">
+      <mat-spinner *ngIf="isLoading" diameter="18"></mat-spinner>
+      <mat-icon *ngIf="!isLoading">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+      <span>{{ isEditMode ? 'Enregistrer' : 'Créer' }}</span>
+    </button>
+  </mat-dialog-actions>
+
+</div>

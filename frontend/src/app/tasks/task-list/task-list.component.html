@@ -1,0 +1,191 @@
+<!-- src/app/tasks/task-list/task-list.component.html -->
+
+<div class="list-page">
+
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">
+        <mat-icon>list</mat-icon>
+        Vue Liste
+        <span class="total-badge">{{ totalElements }} tâche(s)</span>
+      </h1>
+    </div>
+    <button mat-raised-button color="primary" (click)="openCreateModal()">
+      <mat-icon>add</mat-icon>
+      Nouvelle tâche
+    </button>
+  </div>
+
+  <!-- ── Filter Bar ───────────────────────────────────────── -->
+  <div class="filter-bar">
+
+    <!-- Recherche texte -->
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Rechercher...</mat-label>
+      <input matInput [(ngModel)]="searchQuery"
+             (ngModelChange)="onSearchChange()"
+             placeholder="Titre ou description">
+      <mat-icon matPrefix>search</mat-icon>
+      <button mat-icon-button matSuffix *ngIf="searchQuery"
+              (click)="searchQuery=''; onSearchChange()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <!-- Filtre statut -->
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Statut</mat-label>
+      <mat-select [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()">
+        <mat-option *ngFor="let s of statuses" [value]="s.value">
+          {{ s.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Filtre priorité -->
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Priorité</mat-label>
+      <mat-select [(ngModel)]="selectedPriority" (ngModelChange)="onFilterChange()">
+        <mat-option *ngFor="let p of priorities" [value]="p.value">
+          {{ p.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Effacer les filtres -->
+    <button mat-stroked-button *ngIf="hasActiveFilters"
+            (click)="clearFilters()" class="clear-btn">
+      <mat-icon>filter_list_off</mat-icon>
+      Effacer
+    </button>
+
+  </div>
+
+  <!-- ── Loading ──────────────────────────────────────────── -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <!-- ── Table ────────────────────────────────────────────── -->
+  <div class="table-container" *ngIf="!isLoading">
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="dataSource.data.length === 0">
+      <mat-icon>inbox</mat-icon>
+      <p>Aucune tâche trouvée</p>
+      <button mat-raised-button color="primary" (click)="openCreateModal()">
+        Créer une tâche
+      </button>
+    </div>
+
+    <mat-table [dataSource]="dataSource" matSort *ngIf="dataSource.data.length > 0"
+               class="tasks-table">
+
+      <!-- Titre -->
+      <ng-container matColumnDef="title">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Titre</mat-header-cell>
+        <mat-cell *matCellDef="let task">
+          <div class="title-cell">
+            <span class="task-title" [class.done-title]="task.status === 'DONE'">
+              {{ task.title }}
+            </span>
+            <span class="task-desc" *ngIf="task.description">
+              {{ task.description | slice:0:60 }}{{ task.description.length > 60 ? '...' : '' }}
+            </span>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Statut -->
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Statut</mat-header-cell>
+        <mat-cell *matCellDef="let task">
+          <span [class]="getStatusClass(task.status)">
+            {{ statusLabels[task.status] }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Priorité -->
+      <ng-container matColumnDef="priority">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Priorité</mat-header-cell>
+        <mat-cell *matCellDef="let task">
+          <span [class]="getPriorityClass(task.priority)">
+            {{ priorityLabels[task.priority] }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Date d'échéance -->
+      <ng-container matColumnDef="dueDate">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Échéance</mat-header-cell>
+        <mat-cell *matCellDef="let task">
+          <span *ngIf="task.dueDate" class="due-date" [class.overdue]="task.overdue">
+            <mat-icon>schedule</mat-icon>
+            {{ formatDate(task.dueDate) }}
+          </span>
+          <span *ngIf="!task.dueDate" class="no-date">—</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Tags -->
+      <ng-container matColumnDef="tags">
+        <mat-header-cell *matHeaderCellDef>Tags</mat-header-cell>
+        <mat-cell *matCellDef="let task">
+          <div class="tags-cell">
+            <span class="tag-chip" *ngFor="let tag of task.tags | slice:0:2">{{ tag }}</span>
+            <span class="tag-more" *ngIf="task.tags.length > 2">
+              +{{ task.tags.length - 2 }}
+            </span>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Score IA -->
+      <ng-container matColumnDef="aiScore">
+        <mat-header-cell *matHeaderCellDef>Score IA</mat-header-cell>
+        <mat-cell *matCellDef="let task">
+          <span *ngIf="task.aiPriorityScore"
+                [class]="getAiScoreClass(task.aiPriorityScore)"
+                [matTooltip]="task.aiSuggestion || ''">
+            {{ task.aiPriorityScore }}
+          </span>
+          <span *ngIf="!task.aiPriorityScore" class="no-score">—</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
+        <mat-cell *matCellDef="let task">
+          <div class="actions-cell">
+            <button mat-icon-button matTooltip="Modifier"
+                    (click)="openEditModal(task)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Supprimer" class="delete-btn"
+                    (click)="deleteTask(task, $event)">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"
+               (click)="openEditModal(row)" class="table-row">
+      </mat-row>
+
+    </mat-table>
+
+    <!-- Paginator -->
+    <mat-paginator
+      *ngIf="dataSource.data.length > 0"
+      [pageSizeOptions]="[10, 25, 50]"
+      [pageSize]="10"
+      showFirstLastButtons>
+    </mat-paginator>
+
+  </div>
+</div>

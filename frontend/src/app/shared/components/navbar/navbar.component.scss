@@ -1,0 +1,223 @@
+// src/app/shared/components/navbar/navbar.component.scss
+
+// ── Toolbar principal ─────────────────────────────────────────
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 56px !important;
+  padding: 0 1.25rem !important;
+  background: var(--bg-header) !important;
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 1px 4px var(--shadow-color);
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// ── Left : logo + navigation ──────────────────────────────────
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 100%;
+}
+
+// Logo
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  margin-right: 16px;
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--color-primary);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon {
+      color: var(--text-on-primary);
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .logo-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-title);
+    white-space: nowrap;
+  }
+}
+
+// Séparateur vertical
+.nav-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border-color);
+  margin: 0 12px;
+}
+
+// Liens de navigation
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  // Lien actif
+  &.active {
+    background: var(--bg-active);
+    color: var(--color-primary);
+
+    mat-icon { color: var(--color-primary); }
+  }
+}
+
+// ── Right : user info + actions ───────────────────────────────
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  // Masquer sur petit écran
+  @media (max-width: 600px) { display: none; }
+}
+
+// Toggle thème
+.theme-toggle {
+  color: var(--text-secondary) !important;
+
+  &:hover {
+    background: var(--bg-hover) !important;
+    color: var(--text-primary) !important;
+  }
+}
+
+// Bouton avatar
+.avatar-btn {
+  padding: 0 !important;
+  width: 36px !important;
+  height: 36px !important;
+}
+
+// Cercle avatar avec initiales
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-teal));
+  color: var(--text-on-primary);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover { opacity: 0.9; }
+}
+
+// ── Menu dropdown ─────────────────────────────────────────────
+.menu-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+
+  .menu-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-teal));
+    color: var(--text-on-primary);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .menu-user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .menu-user-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .menu-user-email {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+  }
+}
+
+// Bouton déconnexion — couleur rouge
+.logout-btn {
+  color: var(--color-danger) !important;
+
+  mat-icon { color: var(--color-danger) !important; }
+
+  &:hover { background: rgba(220, 38, 38, 0.12) !important; }
+}
+
+// ── Responsive mobile ─────────────────────────────────────────
+@media (max-width: 768px) {
+  .logo-text  { display: none; }
+  .nav-divider { display: none; }
+
+  .nav-link span {
+    display: none; // Masquer les labels, garder les icônes
+  }
+
+  .nav-link {
+    padding: 6px 10px;
+  }
+}

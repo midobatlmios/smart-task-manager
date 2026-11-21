@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 
 /**
  * Tests unitaires — AiService
- * Couvre : buildPrompt, callClaudeApi, parseResponse, applyAiAnalysis
+ * Couvre : buildPrompt, callKimiApi, parseResponse, applyAiAnalysis
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AiService — Tests unitaires")
@@ -43,13 +43,14 @@ class AiServiceTest {
     private Task  task1;
     private Task  task2;
 
-    // Simule une vraie réponse de l'API Anthropic
-    private static final String FAKE_ANTHROPIC_RESPONSE = """
+    // Simule une vraie réponse de l'API Kimi (format OpenAI-compatible)
+    private static final String FAKE_KIMI_RESPONSE = """
         {
-          "content": [
+          "choices": [
             {
-              "type": "text",
-              "text": "{\\"suggestions\\": [{\\"taskId\\": 1, \\"score\\": 9, \\"suggestion\\": \\"Tâche urgente en retard.\\", \\"recommendedOrder\\": 1}, {\\"taskId\\": 2, \\"score\\": 6, \\"suggestion\\": \\"Priorité normale.\\", \\"recommendedOrder\\": 2}], \\"dailyPlan\\": \\"Commencez par la tâche 1.\\"}"
+              "message": {
+                "content": "{\\"suggestions\\": [{\\"taskId\\": 1, \\"score\\": 9, \\"suggestion\\": \\"Tâche urgente en retard.\\", \\"recommendedOrder\\": 1}, {\\"taskId\\": 2, \\"score\\": 6, \\"suggestion\\": \\"Priorité normale.\\", \\"recommendedOrder\\": 2}], \\"dailyPlan\\": \\"Commencez par la tâche 1.\\"}"
+              }
             }
           ]
         }
@@ -58,10 +59,9 @@ class AiServiceTest {
     @BeforeEach
     void setUp() throws Exception {
         // Injecter les @Value manuellement (pas de Spring context dans les tests unitaires)
-        setField(aiService, "apiKey",    "sk-ant-test-key");
-        setField(aiService, "model",     "claude-sonnet-4-20250514");
-        setField(aiService, "maxTokens", 1000);
-        setField(aiService, "apiUrl",    "https://api.anthropic.com/v1/messages");
+        setField(aiService, "apiKey", "sk-kimi-test-key");
+        setField(aiService, "model",  "moonshot-v1-8k");
+        setField(aiService, "apiUrl", "https://api.moonshot.cn/v1");
 
         testUser = User.builder()
             .id(1L).email("test@example.com")
@@ -110,15 +110,15 @@ class AiServiceTest {
         assertThat(prompt).contains("Date du jour");
     }
 
-    // ── Tests callClaudeApi() ─────────────────────────────────
+    // ── Tests callKimiApi() ───────────────────────────────────
 
     @Test
-    @DisplayName("callClaudeApi() → retourne le texte de la réponse Claude")
-    void callClaudeApi_success() {
+    @DisplayName("callKimiApi() → retourne le texte de la réponse Kimi")
+    void callKimiApi_success() {
         when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(), eq(String.class)))
-            .thenReturn(ResponseEntity.ok(FAKE_ANTHROPIC_RESPONSE));
+            .thenReturn(ResponseEntity.ok(FAKE_KIMI_RESPONSE));
 
-        String result = aiService.callClaudeApi("Test prompt");
+        String result = aiService.callKimiApi("Test prompt");
 
         // Vérifier que le texte extrait contient le JSON de suggestions
         assertThat(result).contains("suggestions");
@@ -126,33 +126,33 @@ class AiServiceTest {
     }
 
     @Test
-    @DisplayName("callClaudeApi() → lève AiServiceException si clé API invalide (401)")
-    void callClaudeApi_invalidKey() {
+    @DisplayName("callKimiApi() → lève AiServiceException si clé API invalide (401)")
+    void callKimiApi_invalidKey() {
         when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(), eq(String.class)))
             .thenThrow(new HttpClientErrorException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
 
-        assertThatThrownBy(() -> aiService.callClaudeApi("prompt"))
+        assertThatThrownBy(() -> aiService.callKimiApi("prompt"))
             .isInstanceOf(AiServiceException.class)
-            .hasMessageContaining("Clé API");
+            .hasMessageContaining("Erreur Kimi");
     }
 
     @Test
-    @DisplayName("callClaudeApi() → lève AiServiceException si quota dépassé (429)")
-    void callClaudeApi_quotaExceeded() {
+    @DisplayName("callKimiApi() → lève AiServiceException si quota dépassé (429)")
+    void callKimiApi_quotaExceeded() {
         when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(), eq(String.class)))
             .thenThrow(new HttpClientErrorException(HttpStatus.TOO_MANY_REQUESTS, "Rate limit"));
 
-        assertThatThrownBy(() -> aiService.callClaudeApi("prompt"))
+        assertThatThrownBy(() -> aiService.callKimiApi("prompt"))
             .isInstanceOf(AiServiceException.class)
-            .hasMessageContaining("Quota");
+            .hasMessageContaining("Erreur Kimi");
     }
 
     // ── Tests parseResponse() ─────────────────────────────────
 
     @Test
-    @DisplayName("parseResponse() → parse correctement le JSON de Claude")
+    @DisplayName("parseResponse() → parse correctement le JSON de Kimi")
     void parseResponse_success() {
-        String claudeText = """
+        String kimiText = """
             {"suggestions": [
               {"taskId": 1, "score": 9, "suggestion": "Urgent.", "recommendedOrder": 1},
               {"taskId": 2, "score": 6, "suggestion": "Normal.", "recommendedOrder": 2}
@@ -160,7 +160,7 @@ class AiServiceTest {
             """;
 
         List<AiSuggestion.TaskSuggestion> suggestions =
-            aiService.parseResponse(claudeText, List.of(task1, task2));
+            aiService.parseResponse(kimiText, List.of(task1, task2));
 
         assertThat(suggestions).hasSize(2);
         assertThat(suggestions.get(0).getTaskId()).isEqualTo(1L);
@@ -188,7 +188,7 @@ class AiServiceTest {
     }
 
     @Test
-    @DisplayName("parseResponse() → gère les backticks dans la réponse Claude")
+    @DisplayName("parseResponse() → gère les backticks dans la réponse Kimi")
     void parseResponse_withBackticks() {
         String withBackticks = "```json\n" +
             "{\"suggestions\": [{\"taskId\": 1, \"score\": 7, \"suggestion\": \"Test.\", \"recommendedOrder\": 1}]," +

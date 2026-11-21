@@ -1,0 +1,91 @@
+<!-- src/app/auth/login/login.component.html -->
+
+<div class="auth-container">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="logo-icon">
+        <mat-icon>task_alt</mat-icon>
+      </div>
+      <span class="logo-text">Smart Task Manager</span>
+    </div>
+
+    <!-- Titre -->
+    <h1 class="auth-title">Bon retour 👋</h1>
+    <p class="auth-subtitle">Connectez-vous à votre espace</p>
+
+    <!-- Message d'erreur global -->
+    <div class="error-banner" *ngIf="errorMessage">
+      <mat-icon>error_outline</mat-icon>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Formulaire -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Email -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Adresse e-mail</mat-label>
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          placeholder="vous@example.com"
+          autocomplete="email">
+        <mat-icon matPrefix>mail_outline</mat-icon>
+        <mat-error *ngIf="emailControl?.hasError('required')">
+          L'email est obligatoire
+        </mat-error>
+        <mat-error *ngIf="emailControl?.hasError('email')">
+          Format d'email invalide
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Mot de passe -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Mot de passe</mat-label>
+        <input
+          matInput
+          [type]="hidePassword ? 'password' : 'text'"
+          formControlName="password"
+          placeholder="••••••••"
+          autocomplete="current-password">
+        <mat-icon matPrefix>lock_outline</mat-icon>
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="hidePassword = !hidePassword"
+          [attr.aria-label]="hidePassword ? 'Afficher' : 'Masquer'">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="passwordControl?.hasError('required')">
+          Le mot de passe est obligatoire
+        </mat-error>
+        <mat-error *ngIf="passwordControl?.hasError('minlength')">
+          Minimum 8 caractères
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Bouton connexion -->
+      <button
+        mat-raised-button
+        color="primary"
+        type="submit"
+        class="full-width submit-btn"
+        [disabled]="isLoading">
+        <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+        <span *ngIf="!isLoading">Se connecter</span>
+      </button>
+
+    </form>
+
+    <!-- Lien inscription -->
+    <p class="auth-link">
+      Pas encore de compte ?
+      <a routerLink="/register">Créer un compte</a>
+    </p>
+
+  </div>
+</div>

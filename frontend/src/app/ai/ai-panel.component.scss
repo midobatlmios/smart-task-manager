@@ -1,0 +1,224 @@
+// src/app/ai/ai-panel.component.scss
+
+.ai-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+// ── Header ────────────────────────────────────────────────────
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-title);
+  margin: 0;
+
+  mat-icon {
+    color: var(--color-primary);
+  }
+}
+
+.analyze-btn {
+  min-width: 180px;
+
+  mat-icon {
+    margin-right: 6px;
+  }
+}
+
+// ── Loading / Empty / Error states ────────────────────────────
+.loading-container,
+.empty-state,
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 24px;
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    opacity: 0.5;
+    color: var(--text-secondary);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+    max-width: 420px;
+    line-height: 1.5;
+  }
+}
+
+.error-state {
+  border-color: rgba(220, 38, 38, 0.4);
+  background: rgba(220, 38, 38, 0.08);
+
+  mat-icon { color: var(--color-danger); }
+  h3 { color: var(--color-danger); }
+}
+
+// ── Results ───────────────────────────────────────────────────
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.plan-card {
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: none;
+  background: var(--bg-card);
+
+  .mat-mdc-card-header {
+    padding-bottom: 0;
+  }
+
+  .plan-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-active);
+    color: var(--color-primary);
+    border-radius: 50%;
+    font-size: 24px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .plan-text {
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+}
+
+.section-divider {
+  border-top-color: var(--border-color);
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-title);
+  margin: 0;
+}
+
+// ── Suggestions grid ──────────────────────────────────────────
+.suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.suggestion-card {
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: none;
+  background: var(--bg-card);
+  transition: transform 0.12s, box-shadow 0.12s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-color);
+  }
+
+  // Bordure colorée selon le score
+  &.score-high { border-left: 4px solid var(--color-danger); }
+  &.score-medium { border-left: 4px solid var(--color-medium); }
+  &.score-low { border-left: 4px solid var(--color-success); }
+
+  .mat-mdc-card-header {
+    padding-bottom: 0;
+  }
+
+  .mat-mdc-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .mat-mdc-card-subtitle {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .suggestion-text {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+}
+
+.score-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+
+  &.score-high { background: var(--color-danger); }
+  &.score-medium { background: var(--color-medium); }
+  &.score-low { background: var(--color-success); }
+}
+
+// ── Actions footer ────────────────────────────────────────────
+.actions-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+
+  button {
+    mat-icon { margin-right: 6px; }
+  }
+}
+
+// ── Responsive ────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .analyze-btn {
+    width: 100%;
+  }
+
+  .suggestions-grid {
+    grid-template-columns: 1fr;
+  }
+}
