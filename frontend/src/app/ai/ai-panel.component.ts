@@ -1,6 +1,6 @@
 // src/app/ai/ai-panel.component.ts
 
-import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { catchError, finalize, of, timeout } from 'rxjs';
 
@@ -47,6 +47,7 @@ export class AiPanelComponent implements OnInit {
   constructor(
     private aiService: AiService,
     private notification: NotificationService,
+    private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
@@ -99,6 +100,8 @@ export class AiPanelComponent implements OnInit {
       finalize(() => {
         this.isLoading = false;
         this.hasAnalyzed = true;
+        // App zoneless : il faut signaler à Angular de rafraîchir la vue
+        this.cdr.markForCheck();
       })
     ).subscribe(response => {
       if (response) {

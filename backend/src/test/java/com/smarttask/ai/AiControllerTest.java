@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import com.smarttask.auth.JwtService;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -27,6 +29,10 @@ class AiControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    // Dépendances de JwtAuthFilter (chargé par @WebMvcTest)
+    @MockBean private JwtService jwtService;
+    @MockBean private UserDetailsService userDetailsService;
 
     @MockBean private AiService      aiService;
     @MockBean private UserRepository userRepository;
@@ -85,7 +91,7 @@ class AiControllerTest {
     @Test
     @DisplayName("POST /api/ai/suggest sans JWT → 401 Unauthorized")
     void suggest_withoutAuth_returns401() throws Exception {
-        mockMvc.perform(post("/api/ai/suggest"))
+        mockMvc.perform(post("/api/ai/suggest").with(csrf()))
             .andExpect(status().isUnauthorized());
     }
 }

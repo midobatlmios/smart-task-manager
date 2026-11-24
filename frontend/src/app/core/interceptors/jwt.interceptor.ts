@@ -24,7 +24,7 @@ import { Router } from '@angular/router';
  *   Angular HttpClient → JwtInterceptor → Spring Boot API
  *   Chaque requête reçoit : Authorization: Bearer <token>
  *
- * Enregistré dans app.module.ts comme HTTP_INTERCEPTORS.
+ * Enregistré dans app.config.ts comme HTTP_INTERCEPTORS.
  */
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {

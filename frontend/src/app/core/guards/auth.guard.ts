@@ -16,7 +16,7 @@ import {
  * Si l'utilisateur n'est pas connecté → redirige vers /login
  * Si l'utilisateur est connecté → laisse passer
  *
- * Utilisé dans app-routing.module.ts :
+ * Utilisé dans app.routes.ts :
  *   { path: 'tasks', component: KanbanComponent, canActivate: [AuthGuard] }
  */
 @Injectable({

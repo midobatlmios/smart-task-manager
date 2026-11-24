@@ -1,6 +1,6 @@
 // src/app/tasks/task-modal/task-modal.component.ts
 
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import { CommonModule }  from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
@@ -81,6 +81,7 @@ export class TaskModalComponent implements OnInit {
     private fb:           FormBuilder,
     private taskService:  TaskService,
     private notification: NotificationService,
+    private cdr:          ChangeDetectorRef,
     public  dialogRef:    MatDialogRef<TaskModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: TaskModalData
   ) {}
@@ -153,6 +154,7 @@ export class TaskModalComponent implements OnInit {
       error: () => {
         this.isLoading = false;
         this.notification.error('Une erreur s\'est produite');
+        this.cdr.markForCheck(); // app zoneless : rafraîchir la vue
       }
     });
   }

@@ -1,6 +1,6 @@
 // src/app/auth/register/register.component.ts
 
-import { Component, OnInit }          from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit }          from '@angular/core';
 import { CommonModule }               from '@angular/common';
 import { RouterModule }               from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
@@ -54,6 +54,7 @@ export class RegisterComponent implements OnInit {
     private fb:           FormBuilder,
     private authService:  AuthService,
     private notification: NotificationService,
+    private cdr:          ChangeDetectorRef,
     private router:       Router
   ) {}
 
@@ -121,6 +122,7 @@ export class RegisterComponent implements OnInit {
         this.isLoading    = false;
         this.errorMessage = err.error?.message
           || 'Une erreur s\'est produite lors de l\'inscription.';
+        this.cdr.markForCheck(); // app zoneless : rafraîchir la vue
       }
     });
   }

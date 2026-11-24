@@ -1,6 +1,6 @@
 // src/app/tasks/task-list/task-list.component.ts
 
-import { Component, OnInit, ViewChild, Inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser }    from '@angular/common';
 import { FormsModule }     from '@angular/forms';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
@@ -78,6 +78,7 @@ export class TaskListComponent implements OnInit {
     private taskService:  TaskService,
     private notification: NotificationService,
     private dialog:       MatDialog,
+    private cdr:          ChangeDetectorRef,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
@@ -105,6 +106,8 @@ export class TaskListComponent implements OnInit {
         this.dataSource.data = page.content;
         this.totalElements   = page.totalElements;
         this.isLoading       = false;
+        // App zoneless : il faut signaler à Angular de rafraîchir la vue
+        this.cdr.markForCheck();
         setTimeout(() => {
           this.dataSource.paginator = this.paginator;
           this.dataSource.sort      = this.sort;
@@ -113,6 +116,7 @@ export class TaskListComponent implements OnInit {
       error: () => {
         this.notification.error('Impossible de charger les tâches');
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }

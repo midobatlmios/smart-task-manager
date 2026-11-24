@@ -12,7 +12,7 @@ import { NavbarComponent } from '../navbar/navbar.component';
  *   <app-navbar>   ← barre de navigation en haut
  *   <main>         ← contenu de la page (router-outlet)
  *
- * Utilisé dans app-routing.module.ts comme composant parent
+ * Utilisé dans app.routes.ts comme composant parent
  * de toutes les routes protégées (tasks, list, analytics).
  */
 @Component({

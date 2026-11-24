@@ -1,6 +1,6 @@
 // src/app/auth/login/login.component.ts
 
-import { Component, OnInit }          from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit }          from '@angular/core';
 import { CommonModule }               from '@angular/common';
 import { RouterModule }               from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -57,6 +57,7 @@ export class LoginComponent implements OnInit {
     private fb:           FormBuilder,
     private authService:  AuthService,
     private notification: NotificationService,
+    private cdr:          ChangeDetectorRef,
     private router:       Router,
     private route:        ActivatedRoute
   ) {}
@@ -109,6 +110,7 @@ export class LoginComponent implements OnInit {
         // Afficher le message d'erreur du backend
         this.errorMessage = err.error?.message
           || 'Email ou mot de passe incorrect.';
+        this.cdr.markForCheck(); // app zoneless : rafraîchir la vue
       }
     });
   }
